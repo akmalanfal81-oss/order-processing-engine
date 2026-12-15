@@ -1,0 +1,5 @@
+---
+# Salin ke vault.yml, isi nilai asli, lalu enkripsi:
+#   ansible-vault encrypt group_vars/all/vault.yml
+vault_db_password: "ISI-PASSWORD-DB-KUAT"
+vault_redis_password: "ISI-PASSWORD-REDIS-KUAT"

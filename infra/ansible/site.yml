@@ -1,0 +1,8 @@
+---
+- name: Konfigurasi server target seed project order-processing-engine
+  hosts: target_servers
+  become: true
+  roles:
+    - hardening
+    - docker_runtime
+    - order_app
