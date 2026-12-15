@@ -1,0 +1,19 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+# Ansible
+.vault_pass
+*.vault_pass
+.ansible/
+*.retry
+infra/ansible/inventory.ini
+infra/ansible/group_vars/all/terraform.yml
+# Secrets / env
+.env
+*.pem
+*_key
+node_modules/
