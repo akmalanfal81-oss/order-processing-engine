@@ -27,5 +27,5 @@ if ansible all -m ping -u deploy --private-key "$DEPLOY_KEY" >/dev/null 2>&1; th
 else
   : "${ROOT_KEY:?Bootstrap pertama butuh ROOT_KEY (kunci SSH untuk root)}"
   echo "(bootstrap pertama sebagai root)"
-  ansible-playbook site.yml -u root --private-key "$ROOT_KEY" "$@"
+  ansible-playbook site.yml -u root --private-key "$ROOT_KEY" -e ansible_user=root -e ansible_ssh_private_key_file="$ROOT_KEY" "$@"
 fi
