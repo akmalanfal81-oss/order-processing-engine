@@ -1,0 +1,15 @@
+---
+# Variabel non-rahasia
+deploy_user: deploy
+deploy_pubkey_file: "~/.ssh/order_deploy_key.pub"
+app_dir: /opt/order-processing-engine
+app_repo: "https://github.com/akmalanfal81-oss/order-processing-engine.git"
+app_branch: main
+public_ports: [22, 80, 443, 8088]     # ditimpa oleh terraform.yml hasil orchestrate.sh
+frontend_port: 8088                    # ditimpa oleh terraform.yml
+app_port: 3000
+db_host: postgres
+db_user: orders_user
+db_name: orders
+redis_host: redis
+# Nilai rahasia berasal dari vault.yml (terenkripsi): vault_db_password, vault_redis_password
