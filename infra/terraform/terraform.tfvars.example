@@ -1,0 +1,6 @@
+# Salin menjadi terraform.tfvars (JANGAN di-commit)
+server_ip            = "188.166.181.95"
+ssh_user             = "deployer"
+ssh_private_key_path = "~/.ssh/mk40_deploy_key"
+environment          = "production"
+frontend_port        = 8088
