@@ -1,0 +1,109 @@
+[0m[1mdocker_network.backend: Refreshing state... [id=77002a8ebcfa3a7d7275528e0cb488eb470113d3cfd97bc992d87e98164d3a07][0m
+[0m[1mdocker_network.frontend: Refreshing state... [id=bf881270448693eb3041c0640f216565da829babf093bf052bede9a791272687][0m
+[0m[1mdocker_volume.postgres_data: Refreshing state... [id=order_pg_data][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [31m-[0m destroy[0m
+
+Terraform planned the following actions, but then encountered a problem:
+
+[1m  # docker_network.backend[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_network" "backend" {
+      [31m-[0m[0m attachable   = false [90m-> null[0m[0m
+      [31m-[0m[0m driver       = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m id           = "77002a8ebcfa3a7d7275528e0cb488eb470113d3cfd97bc992d87e98164d3a07" [90m-> null[0m[0m
+      [31m-[0m[0m ingress      = false [90m-> null[0m[0m
+      [31m-[0m[0m internal     = true [90m-> null[0m[0m
+      [31m-[0m[0m ipam_driver  = "default" [90m-> null[0m[0m
+      [31m-[0m[0m ipam_options = {} [90m-> null[0m[0m
+      [31m-[0m[0m ipv6         = false [90m-> null[0m[0m
+      [31m-[0m[0m name         = "order_backend" [90m-> null[0m[0m
+      [31m-[0m[0m options      = {} [90m-> null[0m[0m
+      [31m-[0m[0m scope        = "local" [90m-> null[0m[0m
+
+      [31m-[0m[0m ipam_config {
+          [31m-[0m[0m aux_address = {} [90m-> null[0m[0m
+          [31m-[0m[0m gateway     = "172.18.0.1" [90m-> null[0m[0m
+          [31m-[0m[0m subnet      = "172.18.0.0/16" [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+    }
+
+[1m  # docker_network.frontend[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_network" "frontend" {
+      [31m-[0m[0m attachable   = false [90m-> null[0m[0m
+      [31m-[0m[0m driver       = "bridge" [90m-> null[0m[0m
+      [31m-[0m[0m id           = "bf881270448693eb3041c0640f216565da829babf093bf052bede9a791272687" [90m-> null[0m[0m
+      [31m-[0m[0m ingress      = false [90m-> null[0m[0m
+      [31m-[0m[0m internal     = false [90m-> null[0m[0m
+      [31m-[0m[0m ipam_driver  = "default" [90m-> null[0m[0m
+      [31m-[0m[0m ipam_options = {} [90m-> null[0m[0m
+      [31m-[0m[0m ipv6         = false [90m-> null[0m[0m
+      [31m-[0m[0m name         = "order_frontend" [90m-> null[0m[0m
+      [31m-[0m[0m options      = {} [90m-> null[0m[0m
+      [31m-[0m[0m scope        = "local" [90m-> null[0m[0m
+
+      [31m-[0m[0m ipam_config {
+          [31m-[0m[0m aux_address = {} [90m-> null[0m[0m
+          [31m-[0m[0m gateway     = "172.19.0.1" [90m-> null[0m[0m
+          [31m-[0m[0m subnet      = "172.19.0.0/16" [90m-> null[0m[0m
+            [90m# (1 unchanged attribute hidden)[0m[0m
+        }
+    }
+
+[1m  # docker_volume.postgres_data[0m will be [1m[31mdestroyed[0m
+[0m  [31m-[0m[0m resource "docker_volume" "postgres_data" {
+      [31m-[0m[0m driver      = "local" [90m-> null[0m[0m
+      [31m-[0m[0m driver_opts = {} [90m-> null[0m[0m
+      [31m-[0m[0m id          = "order_pg_data" [90m-> null[0m[0m
+      [31m-[0m[0m mountpoint  = "/var/lib/docker/volumes/order_pg_data/_data" [90m-> null[0m[0m
+      [31m-[0m[0m name        = "order_pg_data" [90m-> null[0m[0m
+
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "environment" [90m-> null[0m[0m
+          [31m-[0m[0m value = "production" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "managed_by" [90m-> null[0m[0m
+          [31m-[0m[0m value = "terraform" [90m-> null[0m[0m
+        }
+      [31m-[0m[0m labels {
+          [31m-[0m[0m label = "project" [90m-> null[0m[0m
+          [31m-[0m[0m value = "order-processing-engine" [90m-> null[0m[0m
+        }
+    }
+
+[1mPlan:[0m [0m0 to add, 0 to change, 3 to destroy.
+
+Changes to Outputs:
+  [31m-[0m[0m frontend_port  = 8088 [90m-> null[0m[0m
+  [31m-[0m[0m internal_ports = [
+      [31m-[0m[0m 3000,
+      [31m-[0m[0m 5432,
+      [31m-[0m[0m 6379,
+    ] [90m-> null[0m[0m
+  [31m-[0m[0m networks       = [
+      [31m-[0m[0m "order_frontend",
+      [31m-[0m[0m "order_backend",
+    ] [90m-> null[0m[0m
+  [31m-[0m[0m public_ports   = [
+      [31m-[0m[0m 22,
+      [31m-[0m[0m 80,
+      [31m-[0m[0m 443,
+      [31m-[0m[0m 8088,
+    ] [90m-> null[0m[0m
+  [31m-[0m[0m server_ip      = "188.166.181.95" [90m-> null[0m[0m
+  [31m-[0m[0m ssh_user       = "deploy" [90m-> null[0m[0m
+  [31m-[0m[0m volume_name    = "order_pg_data" [90m-> null[0m[0m
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mInstance cannot be destroyed[0m
+[31m│[0m [0m
+[31m│[0m [0m[0m  on main.tf line 12:
+[31m│[0m [0m  12: [4mresource "docker_volume" "postgres_data"[0m {[0m
+[31m│[0m [0m
+[31m│[0m [0mResource docker_volume.postgres_data has lifecycle.prevent_destroy set, but
+[31m│[0m [0mthe plan calls for this resource to be destroyed. To avoid this error and
+[31m│[0m [0mcontinue with the plan, either disable lifecycle.prevent_destroy or reduce
+[31m│[0m [0mthe scope of the plan using the -target option.
+[31m╵[0m[0m

@@ -1,0 +1,15 @@
+
+> order-api@1.0.0 start
+> node migrate.js && node server.js
+
+migrasi diterapkan: 001_init.sql
+api listening on 3000
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+error: terminating connection due to administrator command
+    at parseErrorMessage (/app/node_modules/pg-protocol/dist/parser.js:306:11)
+    at Parser.handlePacket (/app/node_modules/pg-protocol/dist/parser.js:143:27)
+    at Parser.parse (/app/node_modules/pg-protocol/dist/parser.js:37:38)
+    at Socket.<anonymous> (/app/node_modules/pg-protocol/dist/index.js:12:42)
