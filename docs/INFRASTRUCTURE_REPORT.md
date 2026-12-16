@@ -6,8 +6,8 @@ Penugasan Terstruktur Pertemuan 11: Infrastructure as Code dengan Terraform dan 
 | Anggota | GitHub | Peran |
 | --- | --- | --- |
 | Akmal (ketua) | akmalanfal81-oss | Repo, Terraform, orkestrasi, eksekusi dan drill, laporan |
-| Yosua | yosuatheo10-svg | Reviewer PR (lihat bagian Pembagian Kerja) |
-| Daniel | danielcilboy | Reviewer PR (lihat bagian Pembagian Kerja) |
+| Yosua | yosuatheo10-svg | Reviewer PR #1 dan #2 (lihat bagian 10) |
+| Daniel | danielcilboy | Reviewer PR #3, #4, dan #5 (lihat bagian 10) |
 
 Server target: `188.166.181.95` (DigitalOcean, Ubuntu 24.04, 1 vCPU, RAM 458 MB, disk 10 GB), disediakan dosen.
 
@@ -145,20 +145,24 @@ Pembagian tugas di proyek ini: Terraform memegang apa yang harus ada dan tidak b
 - **Terraform tidak membuat droplet atau cloud firewall.** Server sudah disediakan dosen dan tidak ada token DigitalOcean. Terraform mengelola volume dan network Docker di server lewat SSH; firewall dikelola Ansible (UFW).
 - **RAM sempit.** Server hanya punya 458 MB RAM; setiap container diberi batas memori dan sisa RAM tersedia sekitar 232 MB setelah semua berjalan.
 - **Insiden tumpukan ganda.** Saat verifikasi ditemukan tumpukan container kedua bernama `deployments-*` (dibuat manual di server, bukan oleh Ansible) yang berbagi volume `order_pg_data` dan menahan port 8088. Tumpukan itu dihapus dengan `docker compose -p deployments down --remove-orphans` tanpa `-v`, sehingga data tidak hilang. Efek sampingnya, PostgreSQL restart dan API sempat terputus sebentar.
-- **Bug orkestrasi yang ditemukan dan diperbaiki.** Pada bootstrap pertama, variabel `ansible_user=deploy` di inventory menimpa opsi `-u root`, sehingga Ansible gagal `UNREACHABLE`. Perbaikan: skrip memaksa `-e ansible_user=root -e ansible_ssh_private_key_file=$ROOT_KEY` pada mode bootstrap.
+- **Bug orkestrasi yang ditemukan dan diperbaiki.** Pada bootstrap pertama, variabel `ansible_user=deploy` di inventory menimpa opsi `-u root`, sehingga Ansible gagal `UNREACHABLE`. Perbaikan (PR #4 dan #5): skrip memaksa `-e ansible_user=root -e ansible_ssh_private_key_file=$ROOT_KEY` pada mode bootstrap.
 - **Instalasi provider Terraform manual.** Jaringan WSL tidak punya rute IPv6 sehingga `terraform init` gagal mengunduh provider; provider diunduh manual dengan `curl -4` ke folder plugin lokal, tetap diverifikasi oleh `.terraform.lock.hcl`.
 - **Gangguan laptop.** Laptop mati saat run bootstrap pertama. Karena Ansible idempoten, run berikutnya menyelesaikan sisanya; bukti idempotensi diambil dari run kedua dan ketiga.
 - **Kelemahan aplikasi yang teramati.** Saat PostgreSQL dimatikan, API sempat berhenti karena kesalahan koneksi pool yang tidak ditangani (`Unhandled 'error' event`), lalu dipulihkan oleh `restart: unless-stopped`. Perbaikan yang disarankan: tangani event `error` pada pool koneksi.
 
 ## 10. Git dan pembagian kerja
 
-Riwayat: 3 Pull Request pada `infra/` ke branch `main` dengan merge linear (squash).
+Riwayat `main` berisi 5 Pull Request pada `infra/` dengan merge linear (squash). Kolom reviewer mengikuti catatan review di GitHub.
 
 | PR | Isi | Penulis | Reviewer |
 | --- | --- | --- | --- |
 | #1 | Modul Terraform, lock file, `orchestrate.sh` | Akmal | Yosua |
 | #2 | Role `docker_runtime`, `order_app`, kerangka laporan | Akmal | Yosua |
-| #3 | Role `hardening`, `site.yml`, Ansible Vault, perbaikan bootstrap | Akmal | Daniel |
+| #3 | Role `hardening`, `site.yml`, Ansible Vault | Akmal | Daniel |
+| #4 | Perbaikan bootstrap `orchestrate.sh` | Akmal | Daniel |
+| #5 | Perbaikan bootstrap `orchestrate.sh` (branch `fix/orchestrate-bootstrap`) | Akmal | Daniel |
+
+PR #4 dan #5 memuat perbaikan yang sama: #4 terbuat dari branch `feat/hardening-vault` yang sudah memuat perbaikan itu setelah #3 di-merge, sedangkan #5 dari branch `fix/orchestrate-bootstrap`. Hasil akhirnya hanya satu perubahan pada `infra/scripts/orchestrate.sh`.
 
 Seluruh kode ditulis dan dijalankan dari laptop Akmal; Yosua dan Daniel bertugas sebagai reviewer dari akun GitHub masing-masing. Pembagian ini dicatat apa adanya.
 
