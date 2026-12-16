@@ -1,0 +1,10 @@
+local     order_pg_data
+77002a8ebcfa   order_backend    bridge    local
+bf8812704486   order_frontend   bridge    local
+NAMES                                STATUS
+order-processing-engine-frontend-1   Up 3 minutes
+order-processing-engine-api-1        Up 3 minutes
+order-processing-engine-worker-1     Up 5 hours
+order-processing-engine-redis-1      Up 5 hours (healthy)
+order-processing-engine-postgres-1   Up 12 minutes (healthy)
+campus-room-8081                     Up 5 hours
