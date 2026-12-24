@@ -11,11 +11,11 @@ function makeApp(overrides = {}) {
 }
 
 describe('health check', () => {
-  it('GET /healthz/live mengembalikan 200 alive', async () => {
+  it('GET /healthz/live mengembalikan 200 alive beserta metadata rilis', async () => {
     const { app } = makeApp();
     const res = await request(app).get('/healthz/live');
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe('alive');
+    expect(res.body).toEqual({ status: 'alive', version: 'test', commit: 'abc', builtAt: 'now' });
   });
 
   it('GET /healthz/ready 200 saat DB dan Redis sehat', async () => {

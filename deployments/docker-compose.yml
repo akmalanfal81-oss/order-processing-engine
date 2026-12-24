@@ -9,7 +9,7 @@ name: order-processing-engine
 x-backend-build: &backend-build
   context: ../backend
   args:
-    APP_VERSION: ${IMAGE_TAG:-1.0.0}
+    APP_VERSION: ${IMAGE_TAG:-1.1.0}
     GIT_SHA: ${GIT_SHA:-local}
     BUILD_TIME: ${BUILD_TIME:-local}
 
@@ -45,7 +45,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
   api:
     build: *backend-build
-    image: order-api:${IMAGE_TAG:-1.0.0}
+    image: order-api:${IMAGE_TAG:-1.1.0}
     restart: unless-stopped
     env_file: ../.env
     environment:
@@ -58,8 +58,9 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
   worker:
-    build: *backend-build
-    image: order-api:${IMAGE_TAG:-1.0.0}
+    # Memakai image yang dibangun service api (hindari build ganda untuk tag yang sama).
+    image: order-api:${IMAGE_TAG:-1.1.0}
+    pull_policy: never
     command: ["node", "src/worker.js"]
     restart: unless-stopped
     env_file: ../.env
@@ -73,8 +74,8 @@ services:
     build:
       context: ../frontend
       args:
-        APP_VERSION: ${IMAGE_TAG:-1.0.0}
-    image: order-frontend:${IMAGE_TAG:-1.0.0}
+        APP_VERSION: ${IMAGE_TAG:-1.1.0}
+    image: order-frontend:${IMAGE_TAG:-1.1.0}
     restart: unless-stopped
     ports: ["${FRONTEND_PORT:-8088}:8080"]
     networks: [frontend]
