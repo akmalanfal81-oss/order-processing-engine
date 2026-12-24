@@ -17,3 +17,8 @@ infra/ansible/group_vars/all/terraform.yml
 *.pem
 *_key
 node_modules/
+# Pertemuan 14: rahasia notifikasi, symlink .env compose, laporan test
+deployments/.env
+deployments/monitoring/secrets/*
+!deployments/monitoring/secrets/README.md
+coverage/

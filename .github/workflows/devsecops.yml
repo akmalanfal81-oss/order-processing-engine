@@ -1,0 +1,136 @@
+name: DevSecOps Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  # ===================================================================
+  # GATE 1: SECRET LEAK DETECTION (GITLEAKS)
+  # ===================================================================
+  secret-leak-gate:
+    name: Gate 1 - Secret Detection (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Full Commit History
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan Repository History for Leaked Secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: true
+
+  # ===================================================================
+  # GATE 2: DEPENDENCY, SAST, DAN MISCONFIG SCAN
+  # ===================================================================
+  sast-config-gate:
+    name: Gate 2 - SAST dan Misconfig Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: npm audit (dependensi produksi, ambang HIGH)
+        run: npm --prefix backend audit --omit=dev --audit-level=high
+
+      - name: Trivy Filesystem Scan (kerentanan dependensi)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: 'backend'
+          scanners: 'vuln'
+          format: 'json'
+          output: 'trivy-fs-report.json'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Trivy Config Scan (Dockerfile; gerbang)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'config'
+          scan-ref: '.'
+          skip-dirs: 'infra,node_modules'
+          format: 'json'
+          output: 'trivy-config-report.json'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+
+      - name: Trivy Config Scan (IaC infra/; informasional)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'config'
+          scan-ref: 'infra'
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '0'
+
+      - name: Semgrep SAST (JavaScript backend)
+        run: pipx run semgrep --config auto --error backend/src
+
+      - name: Archive Audit Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-fs-audit-artifacts
+          path: |
+            trivy-fs-report.json
+            trivy-config-report.json
+
+  # ===================================================================
+  # GATE 3: CONTAINER IMAGE VULNERABILITY SCAN (TRIVY IMAGE)
+  # ===================================================================
+  container-image-gate:
+    name: Gate 3 - Container Image CVE Gate (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build -t order-${{ matrix.service }}:${{ github.sha }} ${{ matrix.service }}
+
+      - name: Trivy Image Scan (JSON report dan gerbang)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'order-${{ matrix.service }}:${{ github.sha }}'
+          format: 'json'
+          output: 'trivy-image-${{ matrix.service }}.json'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Trivy Image Scan (tabel untuk log)
+        if: always()
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'order-${{ matrix.service }}:${{ github.sha }}'
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Archive Trivy Image Audit Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-image-audit-${{ matrix.service }}
+          path: trivy-image-${{ matrix.service }}.json

@@ -1,0 +1,11 @@
+title = "order-processing-engine gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Berkas contoh dan dokumentasi tanpa rahasia asli"
+paths = [
+  '''\.env\.example$''',
+  '''vault\.yml\.example$''',
+]
