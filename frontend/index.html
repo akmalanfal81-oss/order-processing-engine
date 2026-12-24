@@ -8,7 +8,7 @@
 <script>
 const out=document.getElementById('out');
 async function status(){
-  try{const j=await (await fetch('/healthz/live')).json();document.getElementById('status').textContent='Status layanan: '+j.status;}
+  try{const j=await (await fetch('/healthz/live')).json();document.getElementById('status').textContent='Status layanan: '+j.status+' (rilis v'+j.version+', commit '+j.commit+')';}
   catch(e){document.getElementById('status').textContent='Status layanan: tidak terjangkau';}
 }
 async function load(){const r=await fetch('/api/v1/orders');out.textContent=JSON.stringify(await r.json(),null,2);}

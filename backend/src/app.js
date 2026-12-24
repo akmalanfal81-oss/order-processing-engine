@@ -13,7 +13,13 @@ export function createApp({ pool, redis, config }) {
   app.use(metrics.middleware);
 
   app.get('/healthz/live', (_req, res) => {
-    res.json({ status: 'alive' });
+    // Metadata rilis: memudahkan memastikan versi yang sedang berjalan (juga setelah rollback).
+    res.json({
+      status: 'alive',
+      version: config.version.number,
+      commit: config.version.commit,
+      builtAt: config.version.builtAt,
+    });
   });
 
   app.get('/healthz/ready', async (_req, res) => {
