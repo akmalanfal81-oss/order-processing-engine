@@ -1,0 +1,3 @@
+# Daftar pengecualian Trivy. Setiap entri WAJIB diberi alasan dan tanggal tinjau.
+# Contoh format:
+#   AVD-XXX-0000   # alasan, ditinjau 2026-12-23

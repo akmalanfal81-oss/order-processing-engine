@@ -30,6 +30,8 @@
     project_src: "{{ app_dir }}/deployments"
     project_name: order-processing-engine
     env_files: ["{{ app_dir }}/.env"]
+    # Stack monitoring (Prometheus, Grafana, dst.) hanya untuk lab lokal; server hanya menjalankan layanan inti.
+    services: [postgres, redis, api, worker, frontend]
     state: present
 
 - name: Menunggu /healthz/ready mengembalikan HTTP 200

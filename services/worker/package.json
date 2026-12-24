@@ -1,2 +1,0 @@
-{ "name": "order-worker", "version": "1.0.0", "private": true, "scripts": { "start": "node worker.js" },
-  "dependencies": { "pg": "^8.12.0", "redis": "^4.6.15" } }

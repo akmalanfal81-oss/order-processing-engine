@@ -1,6 +1,20 @@
-# Dijalankan dengan: docker compose --env-file ../.env up -d
-# Jaringan dan volume dibuat oleh Terraform (external) agar data PostgreSQL terlindungi.
+# Jalankan dari root repo:  docker compose -f deployments/docker-compose.yml up -d
+# Prasyarat lokal (sekali saja):
+#   cp .env.example .env && cp .env deployments/.env
+#   docker network create order_frontend; docker network create order_backend; docker volume create order_pg_data
+# Jaringan dan volume dibuat Terraform (external) di server agar data PostgreSQL terlindungi.
+
+name: order-processing-engine
+
+x-backend-build: &backend-build
+  context: ../backend
+  args:
+    APP_VERSION: ${IMAGE_TAG:-1.0.0}
+    GIT_SHA: ${GIT_SHA:-local}
+    BUILD_TIME: ${BUILD_TIME:-local}
+
 services:
+  # ---------- Aplikasi ----------
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -30,32 +44,109 @@ services:
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
   api:
-    build: ../services/api
+    build: *backend-build
+    image: order-api:${IMAGE_TAG:-1.0.0}
     restart: unless-stopped
     env_file: ../.env
+    environment:
+      ENABLE_DIAGNOSTICS: ${ENABLE_DIAGNOSTICS:-false}
+    ports: ["127.0.0.1:3000:3000"]
     networks: [backend, frontend]
     mem_limit: 128m
+    stop_grace_period: 10s
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
   worker:
-    build: ../services/worker
+    build: *backend-build
+    image: order-api:${IMAGE_TAG:-1.0.0}
+    command: ["node", "src/worker.js"]
     restart: unless-stopped
     env_file: ../.env
     networks: [backend]
     mem_limit: 96m
+    stop_grace_period: 10s
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
   frontend:
-    build: ../services/frontend
+    build:
+      context: ../frontend
+      args:
+        APP_VERSION: ${IMAGE_TAG:-1.0.0}
+    image: order-frontend:${IMAGE_TAG:-1.0.0}
     restart: unless-stopped
-    ports: ["${FRONTEND_PORT:-8088}:80"]
+    ports: ["${FRONTEND_PORT:-8088}:8080"]
     networks: [frontend]
     mem_limit: 24m
     depends_on: [api]
+
+  # ---------- Observability (Prometheus, Grafana, Alertmanager) ----------
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=3d
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus_data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [backend]
+    mem_limit: 256m
+    depends_on: [alertmanager]
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etc/alertmanager/entrypoint.sh"]
+    environment:
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - ./monitoring/alertmanager/entrypoint.sh:/etc/alertmanager/entrypoint.sh:ro
+      - ./monitoring/secrets:/secrets:ro
+    ports: ["127.0.0.1:9093:9093"]
+    networks: [backend]
+    mem_limit: 64m
+  grafana:
+    image: grafana/grafana:11.6.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3001:3000"]
+    networks: [backend]
+    mem_limit: 256m
+    depends_on: [prometheus]
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [backend]
+    mem_limit: 160m
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    pid: host
+    volumes: ["/:/host:ro"]
+    networks: [backend]
+    mem_limit: 64m
+
 networks:
   frontend: { name: order_frontend, external: true }
   backend: { name: order_backend, external: true }
 volumes:
   postgres_data: { name: order_pg_data, external: true }
+  prometheus_data: {}
+  grafana_data: {}

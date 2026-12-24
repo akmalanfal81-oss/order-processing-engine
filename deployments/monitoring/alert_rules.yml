@@ -1,0 +1,27 @@
+groups:
+  - name: order-api
+    rules:
+      - alert: HighCpuUtilization
+        expr: rate(process_cpu_seconds_total{job="order-api"}[1m]) * 100 > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'CPU order-api tinggi ({{ $value | printf "%.0f" }}%)'
+          description: 'Pemakaian CPU proses order-api di atas 80% selama lebih dari 1 menit. Cek panel RPS di Grafana dan lihat RUNBOOK bagian 4.'
+      - alert: HighMemoryHeap
+        expr: nodejs_heap_size_used_bytes{job="order-api"} > 850 * 1024 * 1024
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Heap Node.js order-api di atas 850 MB'
+          description: 'Indikasi memory leak. Lihat RUNBOOK bagian 4 sebelum memulai ulang layanan.'
+      - alert: ApiServiceDown
+        expr: up{job="order-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'order-api tidak dapat di-scrape (DOWN)'
+          description: 'Target order-api tidak merespons. Jalankan docker compose ps dan docker compose logs api.'

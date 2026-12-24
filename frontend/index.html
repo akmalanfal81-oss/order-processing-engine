@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Order Processing Engine</title></head>
+<body style="font-family:sans-serif;max-width:640px;margin:2rem auto">
+<h1>Order Processing Engine</h1><p>Pertemuan 14 – Praktikum Individu</p>
+<p id="status">Status layanan: memuat...</p>
+<form id="f"><input name="customer" placeholder="Pelanggan" required> <input name="item" placeholder="Barang" required>
+<input name="qty" type="number" min="1" value="1" required> <button>Pesan</button></form>
+<pre id="out"></pre>
+<script>
+const out=document.getElementById('out');
+async function status(){
+  try{const j=await (await fetch('/healthz/live')).json();document.getElementById('status').textContent='Status layanan: '+j.status;}
+  catch(e){document.getElementById('status').textContent='Status layanan: tidak terjangkau';}
+}
+async function load(){const r=await fetch('/api/v1/orders');out.textContent=JSON.stringify(await r.json(),null,2);}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.qty=Number(d.qty);
+await fetch('/api/v1/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});load();};
+status();load();
+</script></body></html>
