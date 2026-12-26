@@ -52,7 +52,7 @@ Larangan: jangan memakai `docker compose down -v`, `docker volume rm order_pg_da
 
 - Tanggal Pengujian : Sabtu, 26 Desember 2026 (WITA, UTC+8), lingkungan lokal WSL Ubuntu + Docker
 - Versi yang diuji  : v1.1.0 (commit `b3933c6`), rollback ke v1.0.0 (commit `711b0ba`)
-- Skenario beban    : `POST /api/v1/diagnostics/cpu-stress` (300 detik) dan `autocannon -c 100 -d 60 http://api:3000/api/v1/orders` (70 ribu permintaan, rata-rata 1.162 req/detik, latensi rata-rata 85,5 ms, maksimum 330 ms)
+- Skenario beban    : `POST /api/v1/diagnostics/cpu-stress` (300 detik) dan `autocannon` (100 koneksi paralel selama 60 detik) ke endpoint `/api/v1/orders` melalui jaringan Docker `order_backend` (70 ribu permintaan, rata-rata 1.162 req/detik, latensi rata-rata 85,5 ms, maksimum 330 ms)
 - MTTD (Deteksi)    : **2 menit 0 detik**. Beban dimulai 12:49:35, alert `HighCpuUtilization` berstatus *Firing* di Prometheus pukul 12:51:35 (resolusi kueri 5 detik), dan pesan `[FIRING:1]` diterima di Discord pukul 12:51
 - MTTR (Pemulihan)  : **27 detik**. Perintah rollback dijalankan 13:28:23, `GET /healthz/ready` kembali HTTP 200 pukul 13:28:50 (target < 3 menit)
 - Akar Penyebab     : Lonjakan beban sintetis (simulasi Flash Sale). Worker thread `cpu-stress` membakar CPU sementara autocannon menghasilkan hingga sekitar 1,8 ribu permintaan/detik, sehingga `rate(process_cpu_seconds_total[1m])` mencapai sekitar 200% (lebih dari satu inti) dan melewati ambang 80% selama lebih dari 1 menit. Memory Heap tetap rendah (di bawah 30 MiB), jadi bukan kebocoran memori

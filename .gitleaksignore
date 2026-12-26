@@ -1,0 +1,2 @@
+# False positive: teks perintah autocannon pada RUNBOOK.md terbaca sebagai generic-api-key (bukan rahasia).
+bf26c191675aac1cf5e9a85c9a6e2217bc685667:RUNBOOK.md:generic-api-key:55
