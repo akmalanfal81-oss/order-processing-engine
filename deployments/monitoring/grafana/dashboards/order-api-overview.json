@@ -176,8 +176,8 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "Memori container (cAdvisor)",
-      "description": "Memori per container menurut cAdvisor.",
+      "title": "Memori host (cAdvisor)",
+      "description": "Memori kerja total host menurut cAdvisor (cgroup root). Label nama kontainer tidak tersedia di WSL.",
       "gridPos": {
         "x": 12,
         "y": 8,
@@ -211,8 +211,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "container_memory_working_set_bytes{name=~\"order-processing-engine-.*\"}",
-          "legendFormat": "{{name}}",
+          "expr": "container_memory_working_set_bytes{id=\"/\"}",
+          "legendFormat": "Host total",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"

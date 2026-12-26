@@ -16,7 +16,7 @@ backend/             API Express + Worker, migrasi SQL, tes Vitest, Dockerfile
 frontend/            SPA statis + Nginx (reverse proxy ke API)
 deployments/         docker-compose.yml, monitoring/ (Prometheus, Alertmanager, Grafana)
 infra/               terraform/ dan ansible/ (Pertemuan 11)
-docs/evidence/       bukti tangkapan layar dan log
+docs/evidence/       4 bukti PNG Pertemuan 14 (iac-lama/ berisi log IaC Pertemuan 11)
 RUNBOOK.md           panduan operasional dan disaster recovery
 ```
 
@@ -48,6 +48,16 @@ npm --prefix backend ci
 npm --prefix backend run lint
 npm --prefix backend run test:coverage   # ambang coverage 70%
 ```
+
+## Hasil uji operasional (Pertemuan 14)
+
+| Ukuran | Hasil |
+| --- | --- |
+| MTTD (beban dimulai sampai alert *Firing*) | 2 menit 0 detik |
+| MTTR (rollback v1.1.0 ke v1.0.0 sampai `/healthz/ready` 200) | 27 detik |
+| Rilis | `v1.1.0` (rollback ke `v1.0.0`) |
+
+Rincian, kronologi, dan pelajaran ada di [`RUNBOOK.md`](RUNBOOK.md) bagian 5.
 
 ## Infrastruktur
 
